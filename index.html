@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Malak Ahmed | Sales System</title>
+    <style>
+        :root {
+            --primary: #2d3436;
+            --accent: #00b894;
+            --bg: #f4f7f6;
+            --white: #ffffff;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+            color: var(--primary);
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: var(--white);
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+        .card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            text-align: right;
+            padding: 15px;
+            border-bottom: 2px solid var(--bg);
+            color: #636e72;
+        }
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--bg);
+        }
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn:hover { background: #000; }
+        .invoice-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        .total-section {
+            border-top: 2px solid var(--bg);
+            margin-top: 15px;
+            padding-top: 15px;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .confirm-btn {
+            width: 100%;
+            background: var(--accent);
+            margin-top: 20px;
+            padding: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1 style="margin: 0;">Malak Ahmed | Sales System</h1>
+            <p style="margin: 5px 0 0 0; color: #b2bec3;">إدارة مبيعات الشركة</p>
+        </div>
+        <div id="date" style="font-weight: bold; color: var(--accent);"></div>
+    </header>
+
+    <div class="main-content">
+        <div class="card">
+            <h3>قائمة المنتجات (Inventory)</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>المنتج</th>
+                        <th>السعر</th>
+                        <th>الإجراء</th>
+                    </tr>
+                </thead>
+                <tbody id="product-list">
+                    </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3>الفاتورة الحالية</h3>
+            <div id="invoice-items">
+                <p style="color: #b2bec3;">لا توجد أصناف مضافة.</p>
+            </div>
+            <div class="total-section">
+                <span>الإجمالي:</span>
+                <span id="total-price">0</span> ج.م
+            </div>
+            <button class="btn confirm-btn" onclick="completeSale()">إتمام البيع وحفظ الفاتورة</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // بيانات المنتجات
+    const products = [
+        { id: 1, name: 'ساعة ذكية - Series 9', price: 4500 },
+        { id: 2, name: 'سماعة لاسلكية Pro', price: 1200 },
+        { id: 3, name: 'شاحن سريع 45 وات', price: 850 }
+    ];
+
+    let cart = [];
+
+    // عرض التاريخ
+    document.getElementById('date').innerText = new Date().toLocaleDateString('ar-EG');
+
+    // رندر المنتجات
+    const productList = document.getElementById('product-list');
+    products.forEach(p => {
+        productList.innerHTML += `
+            <tr>
+                <td>${p.name}</td>
+                <td>${p.price} ج.م</td>
+                <td><button class="btn" onclick="addToCart(${p.id})">إضافة</button></td>
+            </tr>
+        `;
+    });
+
+    // إضافة للسلة
+    function addToCart(id) {
+        const product = products.find(p => p.id === id);
+        cart.push(product);
+        updateInvoice();
+    }
+
+    // تحديث الفاتورة
+    function updateInvoice() {
+        const invoiceItems = document.getElementById('invoice-items');
+        const totalPrice = document.getElementById('total-price');
+        
+        if (cart.length === 0) {
+            invoiceItems.innerHTML = '<p style="color: #b2bec3;">لا توجد أصناف مضافة.</p>';
+            totalPrice.innerText = '0';
+            return;
+        }
+
+        invoiceItems.innerHTML = cart.map(item => `
+            <div class="invoice-item">
+                <span>${item.name}</span>
+                <span>${item.price} ج.م</span>
+            </div>
+        `).join('');
+
+        const total = cart.reduce((sum, item) => sum + item.price, 0);
+        totalPrice.innerText = total;
+    }
+
+    function completeSale() {
+        if (cart.length === 0) {
+            alert("السلة فارغة!");
+            return;
+        }
+        alert("تم حفظ الفاتورة بنجاح .");
+        cart = [];
+        updateInvoice();
+    }
+</script>
+
+</body>
+</html>
